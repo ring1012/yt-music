@@ -11,4 +11,4 @@ RUN pip install --no-cache-dir gunicorn
 ENV PORT=8080
 EXPOSE 8080
 USER 1000:1000
-CMD ["sh", "-c", "exec gunicorn app:app --workers 1 --threads 8 --timeout 120 --bind 0.0.0.0:${PORT:-8080}"]
+CMD ["python", "app.py"]
