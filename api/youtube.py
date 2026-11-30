@@ -30,6 +30,7 @@ def play_audio(vId):
 
         url, cached = utils.fetch_youtube_url(vId)
         utils.log('debug', f"[play_audio] vId={vId} cached={cached} client_ip={request.remote_addr} method={request.method}")
+        utils.log('debug', f"range={request.headers.get('Range')}")
 
         upstream_headers = {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36',
@@ -75,6 +76,7 @@ def play_audio(vId):
                 if h in r.headers:
                     resp.headers[h] = r.headers[h]
             resp.headers['Access-Control-Allow-Origin'] = '*'
+            utils.log('warn',resp.headers['Content-Length'])
             return resp
 
         def generate():
@@ -91,7 +93,7 @@ def play_audio(vId):
         for h in ('Content-Length', 'Content-Range', 'Accept-Ranges', 'ETag', 'Last-Modified'):
             if h in r.headers:
                 resp.headers[h] = r.headers[h]
-
+        utils.log('info',resp.headers['Content-Length'])
         resp.headers['Access-Control-Allow-Origin'] = '*'
         return resp
     except Exception as e:
@@ -107,7 +109,7 @@ def play_audio_v2():
         return jsonify({'error': 'Missing id parameter'}), 400
 
     utils.log('debug', f"[play_audio_v2] vId={vId} client_ip={request.remote_addr} method={request.method}")
-
+    utils.log('debug', f"range={request.headers.get('Range')}")
     r1_headers = {}
     for k, v in request.headers.items():
         k_lower = k.lower()
@@ -301,6 +303,7 @@ def youtube_music_proxy():
 
 @youtube_bp.route("/music/v2/search", methods=["GET"])
 def youtube_music_search_v2():
+
     keyword = request.args.get("keyword", "").strip()
     if not keyword:
         return jsonify({"count": 0, "musicinfo": []}), 200, {"x-r1-provider": "youtube", "x-r1-seed": config.NO_LINK}
@@ -309,7 +312,7 @@ def youtube_music_search_v2():
     retries = 3
     while retries > 0:
         try:
-            yt = YTMusic(language="zh_CN")
+            yt = YTMusic(language="en", location="HK")
             # Using search with songs filter
             results = yt.search(keyword, filter="songs", limit=80)
             break

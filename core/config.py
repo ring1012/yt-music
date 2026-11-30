@@ -6,12 +6,12 @@ CACHE_TTL = 3600
 cache = TTLCache(maxsize=1000, ttl=CACHE_TTL)
 POST_CACHE = TTLCache(maxsize=1000, ttl=5)
 
-# 所有路径都相对于项目根目录（core/config.py 的上级目录），不再写死机器路径
+# 所有路径都相对于项目根目录（core/config.py 的上级目录），不写死机器路径
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DENO_PATH = os.path.join(BASE_DIR, 'deno')
 COOKIE_FILE = os.path.join(BASE_DIR, 'youtube.txt')
 
-# yt-dlp 由 pip 安装，位置随环境变化；用当前解释器以模块方式调用，无需写死路径
+# yt-dlp 由 requirements.txt 的 yt-dlp[default] 安装，用当前解释器以模块方式调用，不需要写路径
 YT_DLP_CMD = [sys.executable, '-m', 'yt_dlp']
 
 DEBUG = True
