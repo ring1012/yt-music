@@ -1,7 +1,6 @@
 import os
 import sys
 import subprocess
-import shlex
 import requests
 import re
 import zhconv
@@ -54,22 +53,22 @@ def load_cookies(cookie_file=config.COOKIE_FILE):
 load_cookies()
 
 def _load_youtube_url(vId: str):
-    cmd = (
-        f"{config.YT_DLP_PATH} "
-        f"--cookies {config.COOKIE_FILE} "
-        f"-f 140 "
-        f"--retries 5 "
-        f"--quiet --no-warnings "
-        f"--get-url https://www.youtube.com/watch?v={vId} "
-        f"--js-runtimes deno:{config.DENO_PATH} "
-        f"--remote-components ejs:github "
-    )
+    cmd = [
+        *config.YT_DLP_CMD,
+        '--cookies', config.COOKIE_FILE,
+        '-f', '140',
+        '--retries', '5',
+        '--quiet', '--no-warnings',
+        '--get-url', f'https://www.youtube.com/watch?v={vId}',
+        '--js-runtimes', f'deno:{config.DENO_PATH}',
+        '--remote-components', 'ejs:github',
+    ]
 
     t0 = time.time()
     try:
-        process = subprocess.run(shlex.split(cmd), capture_output=True, text=True, timeout=30)
+        process = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
     except FileNotFoundError:
-        log('error', f"yt-dlp 未找到，PATH={os.environ.get('PATH', '')}")
+        log('error', f"yt-dlp 启动失败（{cmd[0]} 未找到），PATH={os.environ.get('PATH', '')}")
         raise
     except Exception as e:
         log('error', f"subprocess.run 异常: {e}")
