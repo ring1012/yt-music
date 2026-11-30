@@ -1,6 +1,7 @@
 import os
 import sys
 import subprocess
+import shlex
 import requests
 import re
 import zhconv
@@ -53,22 +54,23 @@ def load_cookies(cookie_file=config.COOKIE_FILE):
 load_cookies()
 
 def _load_youtube_url(vId: str):
-    cmd = [
+    cmd = (
         *config.YT_DLP_CMD,
-        '--cookies', config.COOKIE_FILE,
-        '-f', '140',
-        '--retries', '5',
-        '--quiet', '--no-warnings',
-        '--get-url', f'https://www.youtube.com/watch?v={vId}',
-        '--js-runtimes', f'deno:{config.DENO_PATH}',
-        '--remote-components', 'ejs:github',
-    ]
+        f"--cookies {config.COOKIE_FILE} "
+        f"-v "
+        f"-f 140/bestaudio "
+        f"--retries 5 "
+        f"--quiet --no-warnings "
+        f"--get-url https://www.youtube.com/watch?v={vId} "
+        f"--js-runtimes deno:{config.DENO_PATH} "
+        f"--remote-components ejs:github "
+    )
 
     t0 = time.time()
     try:
-        process = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+        process = subprocess.run(shlex.split(cmd), capture_output=True, text=True, timeout=30)
     except FileNotFoundError:
-        log('error', f"yt-dlp 启动失败（{cmd[0]} 未找到），PATH={os.environ.get('PATH', '')}")
+        log('error', f"yt-dlp 未找到，PATH={os.environ.get('PATH', '')}")
         raise
     except Exception as e:
         log('error', f"subprocess.run 异常: {e}")
@@ -150,10 +152,10 @@ def clean_and_simplify(text):
     """
     if not text:
         return ""
-    
+
     # 1. Convert to Simplified Chinese
     text = zhconv.convert(text, 'zh-hans')
-    
+
     # 2. Filter characters based on the provided regex range
     # Java range: [^\u4e00-\u9fa5\uFF00-\uFFEF\u3000-\u303F\u0020-\u007E\u00A0-\u00FF\u2000-\u206F]
     pattern = r"[^\u4e00-\u9fa5\uff00-\uffef\u3000-\u303f\u0020-\u007e\u00a0-\u00ff\u2000-\u206f]"
